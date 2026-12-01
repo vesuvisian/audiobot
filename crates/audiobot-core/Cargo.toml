@@ -1,0 +1,59 @@
+[package]
+name = "audiobot-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Shared ASR / chat / TTS engines and session API for audiobot hosts"
+publish = false
+
+[lib]
+name = "audiobot_core"
+# Host builds use rlib (CLI) + staticlib (UniFFI bindgen). Android .so is produced with
+# `cargo rustc --crate-type cdylib` via scripts/build-android-lib.sh (macOS host cdylib
+# links fail on cubecl buildid / __mh_execute_header).
+crate-type = ["lib", "staticlib"]
+
+[[bin]]
+name = "device_smoke"
+path = "src/bin/device_smoke.rs"
+
+[[bin]]
+name = "convert_chat_bpk"
+path = "src/bin/convert_chat_bpk.rs"
+
+[[bin]]
+name = "uniffi-bindgen"
+path = "src/bin/uniffi-bindgen.rs"
+required-features = ["uniffi"]
+
+[[bin]]
+name = "convert-kokoro"
+path = "src/bin/convert_kokoro.rs"
+required-features = ["tts-codegen"]
+
+[features]
+default = ["metal"]
+metal = ["burn/metal", "fast-whisper-burn/metal", "maolan-llama/metal"]
+wgpu = ["burn/wgpu", "fast-whisper-burn/wgpu", "maolan-llama/wgpu"]
+cpu = ["burn/cpu", "maolan-llama/cpu"]
+# Local Kokoro TTS: vendored model graph + runtime .bpk under models/tts/ (no ONNX at build).
+tts = ["dep:serde", "dep:serde_json", "dep:zip", "dep:loqui-g2p"]
+# Maintainer-only: regenerate vendored graph from ONNX (scripts/convert-kokoro-onnx.sh).
+tts-codegen = ["dep:burn-onnx"]
+uniffi = ["dep:uniffi"]
+
+[dependencies]
+anyhow.workspace = true
+burn = { workspace = true, default-features = false, features = ["autotune", "fusion", "flex", "extension", "signal"] }
+burn-store = { workspace = true, features = ["std", "safetensors", "pytorch"] }
+fast-whisper-burn = { workspace = true, default-features = false }
+loqui-g2p = { workspace = true, optional = true }
+maolan-llama = { path = "../../vendor/maolan-llama", default-features = false, features = ["llama3", "import"] }
+rubato.workspace = true
+serde = { workspace = true, optional = true }
+serde_json = { workspace = true, optional = true }
+uniffi = { workspace = true, optional = true, features = ["cli"] }
+ureq.workspace = true
+zip = { workspace = true, optional = true }
+# Optional: only for `convert-kokoro` / `tts-codegen`, not normal TTS builds.
+burn-onnx = { git = "https://github.com/tracel-ai/burn-onnx", default-features = false, features = ["default"], optional = true }

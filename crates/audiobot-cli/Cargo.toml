@@ -1,0 +1,23 @@
+[package]
+name = "audiobot-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Mac/desktop CLI host for audiobot (Space PTT + cpal)"
+publish = false
+
+[[bin]]
+name = "audiobot"
+path = "src/main.rs"
+
+[features]
+default = ["tts"]
+tts = ["audiobot-core/tts"]
+
+[dependencies]
+anyhow.workspace = true
+audiobot-core = { path = "../audiobot-core", default-features = false, features = ["metal"] }
+clap.workspace = true
+cpal.workspace = true
+crossterm.workspace = true
+ctrlc.workspace = true

@@ -1,0 +1,32 @@
+[package]
+name = "maolan-llama"
+version = "0.0.4"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+description = "Llama 3 large language model with Burn, vendored from maolan/llama for audiobot"
+publish = false
+
+[features]
+default = ["llama3", "import", "metal"]
+pretrained = ["burn/network", "dep:dirs"]
+llama3 = ["dep:tiktoken-rs", "dep:rustc-hash", "dep:base64"]
+tiny = ["dep:tokenizers"]
+import = ["burn-store/pytorch", "burn-store/safetensors"]
+metal = ["burn/metal"]
+wgpu = ["burn/wgpu"]
+cpu = ["burn/cpu"]
+
+[dependencies]
+# Burn backends are feature-gated (metal / wgpu / cpu); flex is always on for CPU paths.
+burn = { git = "https://github.com/tracel-ai/burn", rev = "aa57952dde04a5b8dcaa48fd30e9a77c63ffa9a9", default-features = false, features = ["std", "autotune", "fusion", "flex", "extension"] }
+burn-store = { git = "https://github.com/tracel-ai/burn", rev = "aa57952dde04a5b8dcaa48fd30e9a77c63ffa9a9", default-features = false, features = ["std"] }
+itertools = { version = "0.15", default-features = false, features = ["use_alloc"] }
+dirs = { version = "7", optional = true }
+serde = { version = "1.0", default-features = false, features = ["derive", "alloc"] }
+rand = { version = "0.10", default-features = false, features = ["alloc", "std_rng"] }
+
+tiktoken-rs = { version = "0.12", optional = true }
+base64 = { version = "0.23", optional = true }
+rustc-hash = { version = "2.1", optional = true }
+
+tokenizers = { version = "0.23", default-features = false, features = ["onig"], optional = true }

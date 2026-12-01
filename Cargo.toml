@@ -1,0 +1,46 @@
+[workspace]
+resolver = "2"
+members = ["crates/audiobot-core", "crates/audiobot-cli"]
+default-members = ["crates/audiobot-cli"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+
+[workspace.dependencies]
+anyhow = "1"
+burn = { git = "https://github.com/tracel-ai/burn", rev = "aa57952dde04a5b8dcaa48fd30e9a77c63ffa9a9", default-features = false }
+burn-store = { git = "https://github.com/tracel-ai/burn", rev = "aa57952dde04a5b8dcaa48fd30e9a77c63ffa9a9" }
+clap = { version = "4", features = ["derive"] }
+cpal = "0.15"
+crossterm = "0.28"
+ctrlc = "3"
+# Vendored: disable fused single-query attention on Android so Flex CPU works.
+fast-whisper-burn = { path = "vendor/fast-whisper-burn", default-features = false }
+loqui-g2p = { version = "0.4" }
+rubato = "0.16"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+uniffi = "0.29"
+ureq = { version = "3", default-features = true, features = ["platform-verifier"] }
+zip = { version = "2", default-features = false, features = ["deflate"] }
+
+[profile.release]
+lto = true
+codegen-units = 1
+
+# Day-to-day iteration: opt-level 3 for Metal, but skip fat LTO so rebuilds stay ~tens of seconds.
+[profile.release-fast]
+inherits = "release"
+lto = false
+codegen-units = 16
+incremental = true
+
+# Unify crates.io Burn packages pulled by burn-onnx with this workspace's git pin.
+[patch.crates-io]
+burn = { git = "https://github.com/tracel-ai/burn", rev = "aa57952dde04a5b8dcaa48fd30e9a77c63ffa9a9" }
+burn-store = { git = "https://github.com/tracel-ai/burn", rev = "aa57952dde04a5b8dcaa48fd30e9a77c63ffa9a9" }
+burn-pack = { git = "https://github.com/tracel-ai/burn", rev = "aa57952dde04a5b8dcaa48fd30e9a77c63ffa9a9" }
+burn-tensor = { git = "https://github.com/tracel-ai/burn", rev = "aa57952dde04a5b8dcaa48fd30e9a77c63ffa9a9" }
+burn-flex = { git = "https://github.com/tracel-ai/burn", rev = "aa57952dde04a5b8dcaa48fd30e9a77c63ffa9a9" }

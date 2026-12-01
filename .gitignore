@@ -1,0 +1,15 @@
+/target
+/models
+*.wav
+*.bpk
+*.bpk.part
+*.pt
+*.safetensors
+.DS_Store
+/vendor/maolan-llama/Cargo.lock
+/vendor/maolan-llama/target
+/android/.gradle
+/android/build
+/android/app/build
+/android/local.properties
+/android/app/src/main/jniLibs/**/*.so
